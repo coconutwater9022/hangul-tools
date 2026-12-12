@@ -1,0 +1,37 @@
+<!--
+title: 단가 비교 계산기 — 100g당, 100ml당, 1개당 가격 비교
+description: 용량과 개수가 다른 상품의 100g·100ml·1개당 가격을 계산해 어느 쪽이 싼지 바로 비교합니다. 마트·온라인 장보기용.
+scripts: calc.js calc-ui.js
+-->
+<h1>단가 비교 계산기</h1>
+<p class="lead">"1+1", "대용량"이 정말 싼지 확인하세요. 빈 칸은 건너뜁니다.</p>
+<div class="row">
+  <label class="opt">비교 기준 <select id="per"><option value="100">100g·100ml당</option><option value="1000">1kg·1L당</option><option value="1">1g·1ml·1개당</option></select></label>
+</div>
+<style>#items td,#items th{padding:6px 3px}#items input{padding:6px 5px;min-width:0;font-size:15px}#items td:last-child{font-size:14px;white-space:nowrap}#items small{display:block;color:#888;font-weight:400}</style>
+<table class="tbl" id="items">
+  <tr><th></th><th>가격(원)</th><th>용량</th><th>개수</th><th id="uh">100당</th></tr>
+</table>
+<p class="note">용량은 g·ml·개 중 하나로 맞춰 넣으세요. 개수는 묶음 상품일 때 씁니다(예: 500ml × 6개). 비워 두면 1개로 셉니다. 할인 쿠폰·배송비는 가격에 더하거나 빼서 넣으세요.</p>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var t = UI.$('items'), names = ['가', '나', '다', '라'], init = [[3980, 500, ''], [9900, 1500, ''], ['', '', ''], ['', '', '']], ids = ['per'];
+  names.forEach(function (n, i) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + n + '</td>' + ['p', 'a', 'c'].map(function (k, j) { ids.push(k + i); return '<td><input type="number" min="0" id="' + k + i + '" value="' + init[i][j] + '" style="width:100%"></td>'; }).join('') + '<td id="u' + i + '">-</td>';
+    t.appendChild(tr);
+  });
+  UI.on(ids, function () {
+    var per = UI.val('per');
+    UI.$('uh').textContent = per === '1' ? '1당' : per + '당';
+    var rows = Calc.unitPrices(names.map(function (_, i) { return { price: UI.val('p' + i), amount: UI.val('a' + i), count: UI.val('c' + i) }; }), per);
+    rows.forEach(function (r) {
+      var c = UI.$('u' + r.i);
+      if (!isFinite(r.unit)) { c.textContent = '-'; return; }
+      c.textContent = (r.unit < 10 ? r.unit.toFixed(2) : Math.round(r.unit).toLocaleString('ko-KR')) + '원';
+      var sm = document.createElement('small'); sm.textContent = r.cheapest ? '✔ 가장 쌈' : (r.vsMin > 0.05 ? '+' + r.vsMin.toFixed(0) + '%' : ''); c.appendChild(sm);
+      c.style.fontWeight = r.cheapest ? '700' : '';
+    });
+  });
+});
+</script>

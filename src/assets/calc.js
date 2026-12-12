@@ -162,6 +162,49 @@
     return { paragraphs: paras.length, cells: cells, lines: lines, pages: lines ? Math.ceil(lines / rowsPerPage) : 0, exactPages: lines / rowsPerPage };
   }
 
+  // ── 전월세 전환 ──
+  /** 전세 → 월세: (전세금 − 새 보증금) × 전환율 ÷ 12 */
+  function jeonseToMonthly(jeonse, deposit, ratePct) {
+    var J = num(jeonse), D = num(deposit), r = num(ratePct) / 100;
+    if (!(J > 0) || !(D >= 0) || D > J || !(r > 0)) return null;
+    return { monthly: Math.round((J - D) * r / 12), converted: J - D };
+  }
+  /** 월세 → 전세: 보증금 + 월세 × 12 ÷ 전환율 */
+  function monthlyToJeonse(deposit, monthly, ratePct) {
+    var D = num(deposit), M = num(monthly), r = num(ratePct) / 100;
+    if (!(D >= 0) || !(M > 0) || !(r > 0)) return null;
+    return { jeonse: Math.round(D + M * 12 / r), converted: Math.round(M * 12 / r) };
+  }
+  /** 실제 전환율(%) = 월세 × 12 ÷ (전세금 − 보증금) × 100 */
+  function conversionRate(jeonse, deposit, monthly) {
+    var J = num(jeonse), D = num(deposit), M = num(monthly);
+    if (!(J > D) || !(M > 0)) return NaN;
+    return M * 12 / (J - D) * 100;
+  }
+
+  // ── 단가 비교 ──
+  /** items: [{price, amount, count}] → 기준량(per)당 가격과 가장 싼 것 */
+  function unitPrices(items, per) {
+    per = num(per) > 0 ? num(per) : 100;
+    var rows = items.map(function (it, i) {
+      var p = num(it.price), a = num(it.amount), c = (it.count === '' || it.count == null) ? 1 : num(it.count);
+      var ok = p >= 0 && a > 0 && c > 0;
+      return { i: i, unit: ok ? p / (a * c) * per : NaN };
+    });
+    var valid = rows.filter(function (r) { return isFinite(r.unit); });
+    var min = valid.length ? Math.min.apply(null, valid.map(function (r) { return r.unit; })) : NaN;
+    rows.forEach(function (r) { r.cheapest = valid.length > 1 && r.unit === min; r.vsMin = isFinite(r.unit) && min > 0 ? (r.unit / min - 1) * 100 : NaN; });
+    return rows;
+  }
+
+  // ── 유류비 ──
+  function fuelCost(km, kmPerL, pricePerL, people) {
+    var K = num(km), E = num(kmPerL), P = num(pricePerL), n = num(people) > 0 ? Math.round(num(people)) : 1;
+    if (!(K >= 0) || !(E > 0) || !(P >= 0)) return null;
+    var liters = K / E, cost = liters * P;
+    return { liters: liters, cost: Math.round(cost), perPerson: Math.round(cost / n), perKm: P / E };
+  }
+
   return {
     MIN_WAGE: MIN_WAGE, won: won, num: num,
     loanEqualPayment: loanEqualPayment, loanEqualPrincipal: loanEqualPrincipal, loanBullet: loanBullet,
@@ -171,6 +214,8 @@
     M2_PER_PYEONG: M2_PER_PYEONG, pyeongToM2: pyeongToM2, m2ToPyeong: m2ToPyeong,
     percentOf: percentOf, changeRate: changeRate, discount: discount,
     toDate: toDate, daysBetween: daysBetween, addDays: addDays, fmtDate: fmtDate, manAge: manAge,
-    weightedScore: weightedScore, manuscript: manuscript
+    weightedScore: weightedScore, manuscript: manuscript,
+    jeonseToMonthly: jeonseToMonthly, monthlyToJeonse: monthlyToJeonse, conversionRate: conversionRate,
+    unitPrices: unitPrices, fuelCost: fuelCost
   };
 });

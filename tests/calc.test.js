@@ -99,3 +99,22 @@ test('원고지 매수', () => {
   assert.equal(C.manuscript('가'.repeat(199)).pages, 1);
   assert.equal(C.manuscript('가'.repeat(200)).pages, 2);
 });
+
+test('전월세 전환', () => {
+  assert.deepEqual(C.jeonseToMonthly(300000000, 100000000, 4.5), { monthly: 750000, converted: 200000000 });
+  assert.equal(C.jeonseToMonthly(1e8, 2e8, 4.5), null);
+  assert.equal(C.monthlyToJeonse(100000000, 750000, 4.5).jeonse, 300000000);
+  assert.equal(C.conversionRate(300000000, 100000000, 900000).toFixed(2), '5.40');
+});
+test('단가 비교', () => {
+  const r = C.unitPrices([{ price: 3980, amount: 500 }, { price: 9900, amount: 1500 }, { price: '', amount: '' }, { price: 5000, amount: 500, count: 2 }], 100);
+  assert.equal(Math.round(r[0].unit), 796);
+  assert.equal(r[1].unit, 660);
+  assert.equal(r[3].unit, 500);
+  assert.ok(r[3].cheapest && !r[1].cheapest);
+  assert.ok(!isFinite(r[2].unit));
+});
+test('유류비', () => {
+  assert.deepEqual(C.fuelCost(300, 12.5, 1650, 2), { liters: 24, cost: 39600, perPerson: 19800, perKm: 132 });
+  assert.equal(C.fuelCost(100, 0, 1650), null);
+});

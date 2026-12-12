@@ -1,0 +1,45 @@
+<!--
+title: 전월세 전환 계산기 — 전세를 월세로, 월세를 전세로, 전환율 계산
+description: 전세금과 보증금, 전월세 전환율로 월세를 계산하고, 보증금·월세를 전세 금액으로 바꿉니다. 지금 계약의 실제 전환율도 확인할 수 있습니다.
+scripts: calc.js calc-ui.js
+-->
+<h1>전월세 전환 계산기</h1>
+<p class="lead">보증금 일부를 월세로 돌릴 때, 또는 월세 매물을 전세와 비교할 때 씁니다.</p>
+<h2>전세 → 월세</h2>
+<div class="row">
+  <label class="opt">전세금(원) <input type="number" id="j" min="0" step="1000000" value="300000000"></label>
+  <label class="opt">바꾼 뒤 보증금(원) <input type="number" id="d" min="0" step="1000000" value="100000000"></label>
+  <label class="opt">전환율(연 %) <input type="number" id="r" min="0" step="0.1" value="4.5"></label>
+</div>
+<div class="stats" id="o1"></div>
+<h2>월세 → 전세</h2>
+<div class="row">
+  <label class="opt">보증금(원) <input type="number" id="d2" min="0" step="1000000" value="50000000"></label>
+  <label class="opt">월세(원) <input type="number" id="m2" min="0" step="10000" value="700000"></label>
+  <label class="opt">전환율(연 %) <input type="number" id="r2" min="0" step="0.1" value="4.5"></label>
+</div>
+<div class="stats" id="o2"></div>
+<h2>이 계약의 실제 전환율</h2>
+<div class="row">
+  <label class="opt">원래 전세금(원) <input type="number" id="j3" min="0" step="1000000" value="300000000"></label>
+  <label class="opt">제시받은 보증금(원) <input type="number" id="d3" min="0" step="1000000" value="100000000"></label>
+  <label class="opt">제시받은 월세(원) <input type="number" id="m3" min="0" step="10000" value="900000"></label>
+</div>
+<div class="stats" id="o3"></div>
+<p class="note">계산식: 월세 = (전세금 − 보증금) × 전환율 ÷ 12. 주택임대차보호법상 계약 기간 중 보증금을 월세로 바꿀 때의 전환율 상한은 <b>한국은행 기준금리 + 연 2%p</b>와 연 10% 중 낮은 값입니다. 기준금리는 한국은행 누리집에서 확인하세요. 새 계약에서는 시세에 따라 전환율이 더 높을 수 있습니다.</p>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  UI.on(['j', 'd', 'r'], function () {
+    var x = Calc.jeonseToMonthly(UI.val('j'), UI.val('d'), UI.val('r'));
+    UI.stats('o1', x ? [['월세', UI.w(x.monthly), 1], ['월세로 바뀐 보증금', UI.w(x.converted)], ['1년 월세 합계', UI.w(x.monthly * 12)]] : [['입력값을 확인하세요 (보증금은 전세금 이하)', '-']]);
+  });
+  UI.on(['d2', 'm2', 'r2'], function () {
+    var x = Calc.monthlyToJeonse(UI.val('d2'), UI.val('m2'), UI.val('r2'));
+    UI.stats('o2', x ? [['전세 환산 금액', UI.w(x.jeonse), 1], ['월세 몫(보증금 환산)', UI.w(x.converted)]] : [['입력값을 확인하세요', '-']]);
+  });
+  UI.on(['j3', 'd3', 'm3'], function () {
+    var r = Calc.conversionRate(UI.val('j3'), UI.val('d3'), UI.val('m3'));
+    UI.stats('o3', isFinite(r) ? [['실제 전환율', r.toFixed(2) + '%', 1]] : [['입력값을 확인하세요', '-']]);
+  });
+});
+</script>

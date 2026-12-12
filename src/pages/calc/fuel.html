@@ -1,0 +1,25 @@
+<!--
+title: 유류비 계산기 — 주행 거리, 연비, 기름값으로 주유비·1인당 비용
+description: 이동 거리와 연비(km/L), 리터당 기름값으로 필요한 연료량과 유류비, 함께 탄 사람별 나눠 낼 금액을 계산합니다. 왕복 계산 지원.
+scripts: calc.js calc-ui.js
+-->
+<h1>유류비 계산기</h1>
+<p class="lead">출장·여행·카풀 비용 나누기에 씁니다.</p>
+<div class="row">
+  <label class="opt">거리(km) <input type="number" id="k" min="0" value="150"></label>
+  <label class="opt"><input type="checkbox" id="rt" checked> 왕복</label>
+  <label class="opt">연비(km/L) <input type="number" id="e" min="0" step="0.1" value="12.5"></label>
+  <label class="opt">기름값(원/L) <input type="number" id="pr" min="0" step="10" value="1650"></label>
+  <label class="opt">인원 <input type="number" id="n" min="1" value="2"></label>
+</div>
+<div class="stats" id="o"></div>
+<p class="note">공인 연비보다 실제 연비가 낮은 경우가 많습니다. 통행료·주차비는 따로 더하세요. 전기차는 연비 칸에 km/kWh, 기름값 칸에 kWh당 충전 요금을 넣으면 됩니다.</p>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  UI.on(['k', 'rt', 'e', 'pr', 'n'], function () {
+    var km = Number(UI.val('k')) * (UI.$('rt').checked ? 2 : 1);
+    var x = Calc.fuelCost(km, UI.val('e'), UI.val('pr'), UI.val('n'));
+    UI.stats('o', x ? [['유류비', UI.w(x.cost), 1], ['1인당', UI.w(x.perPerson)], ['연료', x.liters.toFixed(1) + 'L'], ['총 거리', km.toLocaleString('ko-KR') + 'km'], ['1km당', UI.w(x.perKm)]] : [['입력값을 확인하세요', '-']]);
+  });
+});
+</script>
