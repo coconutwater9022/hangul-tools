@@ -1,0 +1,30 @@
+<!--
+title: 예금·적금 이자 계산기 — 세전·세후 이자, 만기 수령액 (단리)
+description: 정기예금과 정기적금의 만기 이자와 실수령액을 계산합니다. 일반과세 15.4%, 세금우대 9.5%, 비과세를 골라 세후 금액을 확인하세요.
+scripts: calc.js calc-ui.js
+-->
+<h1>예금·적금 이자 계산기</h1>
+<p class="lead">은행 정기예금·적금에서 흔한 단리 방식으로 계산합니다.</p>
+<div class="row">
+  <label class="opt">종류 <select id="kind"><option value="savings">적금 (매달 납입)</option><option value="deposit">예금 (한 번에 예치)</option></select></label>
+  <label class="opt"><span id="amtLabel">월 납입액(원)</span> <input type="number" id="amt" min="0" step="10000" value="300000"></label>
+  <label class="opt">연 이율(%) <input type="number" id="r" min="0" step="0.01" value="3.5"></label>
+  <label class="opt">기간(개월) <input type="number" id="n" min="1" value="12"></label>
+  <label class="opt">과세 <select id="tax"><option value="normal">일반과세 15.4%</option><option value="preferential">세금우대 9.5%</option><option value="none">비과세</option></select></label>
+</div>
+<div class="stats" id="out"></div>
+<h2>계산 방법</h2>
+<p><b>예금 이자</b> = 예치금 × 연 이율 × 개월 ÷ 12. <b>적금 이자</b>는 첫 달 넣은 돈은 n개월, 마지막 달 넣은 돈은 1개월만 이자가 붙어서 월 납입액 × 연 이율 ÷ 12 × n(n+1)÷2 입니다. 그래서 같은 연 이율이라도 적금의 실제 이자는 예금의 절반 정도입니다.</p>
+<p>이자소득세는 일반과세 15.4%(소득세 14% + 지방소득세 1.4%)이며, 원 단위 미만과 10원 미만은 버렸습니다.</p>
+<p class="note">복리 상품, 우대금리 조건, 중도해지 이율은 반영하지 않습니다.</p>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  UI.on(['kind', 'amt', 'r', 'n', 'tax'], function () {
+    var dep = UI.val('kind') === 'deposit';
+    UI.$('amtLabel').textContent = dep ? '예치금(원)' : '월 납입액(원)';
+    var x = dep ? Calc.deposit(UI.val('amt'), UI.val('r'), UI.val('n'), UI.val('tax')) : Calc.savings(UI.val('amt'), UI.val('r'), UI.val('n'), UI.val('tax'));
+    if (!x) return UI.stats('out', [['입력값을 확인하세요', '-']]);
+    UI.stats('out', [['만기 수령액(세후)', UI.w(x.net), 1], ['원금', UI.w(dep ? Calc.num(UI.val('amt')) : x.principal)], ['세전 이자', UI.w(x.interest)], ['이자 과세', UI.w(x.tax)]]);
+  });
+});
+</script>

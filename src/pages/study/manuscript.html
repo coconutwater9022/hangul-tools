@@ -1,0 +1,19 @@
+<!--
+title: 원고지 매수 계산기 — 200자 원고지 몇 장인지 바로 계산
+description: 글을 붙여 넣으면 200자 원고지(20칸×10줄) 기준 매수를 계산합니다. 문단 들여쓰기와 줄 끝 빈칸을 반영한 대략값.
+scripts: calc.js calc-ui.js
+-->
+<h1>원고지 매수 계산기</h1>
+<p class="lead">독후감·논술 과제의 '원고지 ○매' 분량 확인용.</p>
+<textarea id="t" placeholder="여기에 글을 붙여 넣으세요."></textarea>
+<div class="row"><label class="opt">원고지 <select id="kind"><option value="200">200자 (20칸×10줄)</option><option value="400">400자 (20칸×20줄)</option></select></label></div>
+<div class="stats" id="out"></div>
+<p class="note">문단마다 첫 칸을 들여 쓰고, 문단이 끝난 줄의 남은 칸은 비운 것으로 셉니다. 실제 원고지 쓰기에서는 문장부호·숫자·영문 쓰는 법에 따라 몇 칸 달라질 수 있습니다.</p>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  UI.on(['t', 'kind'], function () {
+    var rows = UI.val('kind') === '400' ? 20 : 10, x = Calc.manuscript(UI.val('t'), 20, rows);
+    UI.stats('out', [['원고지', x.pages + '매', 1], ['정확히', x.exactPages.toFixed(1) + '매'], ['사용 칸', x.cells + '칸'], ['줄', x.lines + '줄'], ['문단', x.paragraphs + '개']]);
+  });
+});
+</script>

@@ -1,0 +1,37 @@
+<!--
+title: 퇴직금 계산기 — 1일 평균임금과 예상 퇴직금 (근로자퇴직급여 보장법)
+description: 입사일, 퇴직일, 퇴직 전 3개월 임금을 넣으면 1일 평균임금과 예상 퇴직금을 계산합니다. 상여금·연차수당 반영, 1년 미만 재직 안내.
+scripts: calc.js calc-ui.js
+-->
+<h1>퇴직금 계산기</h1>
+<p class="lead">퇴직금 = 1일 평균임금 × 30일 × (재직 일수 ÷ 365)</p>
+<div class="row">
+  <label class="opt">입사일 <input type="date" id="s" value="2023-03-02"></label>
+  <label class="opt">퇴직일 <input type="date" id="e" value="2026-12-31"></label>
+</div>
+<div class="row">
+  <label class="opt">퇴직 전 3개월 임금 합계(원) <input type="number" id="w" min="0" step="10000" value="9000000"></label>
+  <label class="opt">3개월 일수 <input type="number" id="d" min="0" placeholder="자동"></label>
+</div>
+<div class="row">
+  <label class="opt">1년간 상여금(원) <input type="number" id="b" min="0" step="10000" value="0"></label>
+  <label class="opt">1년간 연차수당(원) <input type="number" id="l" min="0" step="10000" value="0"></label>
+</div>
+<div class="stats" id="out"></div>
+<h2>계산 방법</h2>
+<ul>
+  <li><b>퇴직일</b>은 마지막으로 근무한 날의 다음 날입니다. 재직 일수는 입사일부터 퇴직일 전날까지입니다.</li>
+  <li><b>1일 평균임금</b> = (퇴직 전 3개월 임금 + 1년 상여금 × 3/12 + 1년 연차수당 × 3/12) ÷ 3개월 달력 일수(89~92일). 비워 두면 퇴직일 기준으로 자동 계산합니다.</li>
+  <li>계속 근로기간이 <b>1년 이상</b>이고 4주 평균 주 15시간 이상 일한 근로자에게 지급됩니다.</li>
+  <li>1일 평균임금이 통상임금보다 적으면 통상임금을 기준으로 합니다(이 계산기는 반영하지 않음).</li>
+</ul>
+<p class="note">세전 금액입니다. 퇴직소득세, 퇴직연금(DB·DC) 가입 여부에 따라 실제 수령액은 달라집니다. 정확한 금액은 회사나 고용노동부 퇴직금 계산기로 확인하세요.</p>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  UI.on(['s', 'e', 'w', 'd', 'b', 'l'], function () {
+    var x = Calc.severance(UI.val('s'), UI.val('e'), UI.val('w'), UI.val('d'), UI.val('b'), UI.val('l'));
+    if (!x) return UI.stats('out', [['입력값을 확인하세요', '-']]);
+    UI.stats('out', [[x.eligible ? '예상 퇴직금(세전)' : '퇴직금 (1년 미만 재직)', UI.w(x.amount), 1], ['재직 일수', x.serviceDays.toLocaleString() + '일'], ['1일 평균임금', UI.w(x.avgDaily)]]);
+  });
+});
+</script>

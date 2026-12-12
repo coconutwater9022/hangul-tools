@@ -1,0 +1,34 @@
+<!--
+title: 수행평가 반영 점수 계산기 — 원점수와 반영 비율로 환산 점수 합계
+description: 수행평가·지필평가 항목별 원점수, 만점, 반영 비율(%)을 넣으면 반영 점수와 합계, 남은 항목에서 필요한 점수를 계산합니다.
+scripts: calc.js calc-ui.js
+-->
+<h1>수행평가 반영 점수 계산기</h1>
+<p class="lead">항목별 (원점수 ÷ 만점 × 반영 비율)을 더합니다.</p>
+<div id="rows"></div>
+<div class="row"><button id="add">항목 추가</button></div>
+<div class="stats" id="out"></div>
+<p class="note">학교마다 반올림 자리와 기본 점수 규정이 다를 수 있습니다. 최종 점수는 학교 성적표를 따르세요.</p>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var defs = [['중간고사', 100, 30], ['기말고사', 100, 40], ['수행 1', 20, 15], ['수행 2', 20, 15]];
+  function addRow(d) {
+    d = d || ['', 100, 10];
+    var r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<input type="text" class="nm" aria-label="항목" style="width:120px;padding:6px 8px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)">'
+      + '<label class="opt">점수 <input type="number" class="sc" min="0"></label>'
+      + '<label class="opt">만점 <input type="number" class="mx" min="1"></label>'
+      + '<label class="opt">반영(%) <input type="number" class="wt" min="0" step="0.1"></label>';
+    r.querySelector('.nm').value = d[0]; r.querySelector('.mx').value = d[1]; r.querySelector('.wt').value = d[2];
+    r.addEventListener('input', calc); UI.$('rows').appendChild(r);
+  }
+  function calc() {
+    var items = Array.from(UI.$('rows').children).map(function (r) { return { score: r.querySelector('.sc').value, max: r.querySelector('.mx').value, weight: r.querySelector('.wt').value, filled: r.querySelector('.sc').value !== '' }; });
+    var done = Calc.weightedScore(items.filter(function (i) { return i.filled; }));
+    var wAll = items.reduce(function (s, i) { return s + (Calc.num(i.weight) || 0); }, 0);
+    var got = done ? done.score : 0, used = done ? done.weightSum : 0;
+    UI.stats('out', [['현재 반영 점수', got.toFixed(2) + '점', 1], ['입력한 비율', used + '% / ' + wAll + '%'], ['남은 비율 만점이면', (got + wAll - used).toFixed(2) + '점']]);
+  }
+  defs.forEach(addRow); UI.$('add').onclick = function () { addRow(); calc(); }; calc();
+});
+</script>

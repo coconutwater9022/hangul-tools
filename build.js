@@ -23,8 +23,9 @@ const explicit = html => EXPLICIT_INDEX ? html.replace(/href="([^":#?]*\/)"/g, '
 const NAV = [
   ['char-count/', '글자수 세기'],
   ['nfc-fix/', '자소 분리 복원'],
-  ['chosung/', '초성 추출'],
-  ['naesin/', '내신 등급'],
+  ['calc/', '생활 계산기'],
+  ['study/', '학생 도구'],
+  ['puzzle/', '오늘의 퍼즐'],
   ['guide/', '가이드'],
 ];
 

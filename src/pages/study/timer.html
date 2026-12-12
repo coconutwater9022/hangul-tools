@@ -1,0 +1,42 @@
+<!--
+title: 공부 타이머 — 뽀모도로(25분 집중 + 5분 휴식), 오늘 공부 시간 기록
+description: 25분 집중, 5분 휴식을 반복하는 뽀모도로 공부 타이머. 시간 바꾸기, 끝나면 알림음, 오늘 집중한 시간은 이 브라우저에만 저장됩니다.
+-->
+<h1>공부 타이머</h1>
+<p class="lead">집중 → 휴식을 반복합니다. 탭을 닫아도 오늘 기록은 이 브라우저에 남습니다.</p>
+<div class="row">
+  <label class="opt">집중(분) <input type="number" id="fw" min="1" value="25"></label>
+  <label class="opt">휴식(분) <input type="number" id="bw" min="1" value="5"></label>
+</div>
+<div class="stats"><div class="stat main"><div class="k" id="phase">집중</div><div class="v" id="clock" style="font-size:56px">25:00</div></div>
+<div class="stat"><div class="k">오늘 집중</div><div class="v" id="today">0분</div></div>
+<div class="stat"><div class="k">완료한 회차</div><div class="v" id="cnt">0</div></div></div>
+<div class="row"><button class="primary" id="go">시작</button><button id="reset">처음으로</button></div>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var key = 'study-' + new Date().toISOString().slice(0, 10);
+  var rec = JSON.parse(localStorage.getItem(key) || '{"min":0,"n":0}');
+  var focus = true, left = 25 * 60, timer = null, last = 0;
+  function show() {
+    $('clock').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+    $('phase').textContent = focus ? '집중' : '휴식'; $('today').textContent = Math.floor(rec.min) + '분'; $('cnt').textContent = rec.n;
+    document.title = (timer ? $('clock').textContent + ' ' + $('phase').textContent + ' — ' : '') + '공부 타이머';
+  }
+  function beep() { try { var c = new AudioContext(), o = c.createOscillator(); o.connect(c.destination); o.frequency.value = 880; o.start(); o.stop(c.currentTime + 0.4); } catch (e) {} }
+  function tick() {
+    var now = Date.now(), dt = Math.floor((now - last) / 1000); if (dt < 1) return; last += dt * 1000;
+    left -= dt; if (focus) { rec.min += dt / 60; localStorage.setItem(key, JSON.stringify(rec)); }
+    if (left <= 0) { beep(); if (focus) { rec.n++; localStorage.setItem(key, JSON.stringify(rec)); } focus = !focus; left = (focus ? +$('fw').value : +$('bw').value) * 60; }
+    show();
+  }
+  $('go').onclick = function () {
+    if (timer) { clearInterval(timer); timer = null; $('go').textContent = '계속'; }
+    else { last = Date.now(); timer = setInterval(tick, 250); $('go').textContent = '일시정지'; }
+    show();
+  };
+  $('reset').onclick = function () { clearInterval(timer); timer = null; focus = true; left = +$('fw').value * 60; $('go').textContent = '시작'; show(); };
+  $('fw').oninput = function () { if (!timer && focus) { left = +this.value * 60; show(); } };
+  show();
+})();
+</script>

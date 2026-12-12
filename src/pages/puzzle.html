@@ -1,0 +1,76 @@
+<!--
+title: 한글 조각 퍼즐 — 흩어진 자음·모음으로 오늘의 단어 맞히기
+description: 하루 한 문제. 단어를 자음과 모음 조각으로 흩어 놓았습니다. 주제 힌트를 보고 원래 단어를 맞혀 보세요. 매일 자정(한국 시간)에 새 문제.
+scripts: puzzle.js
+-->
+<h1>한글 조각 퍼즐 <span class="note" id="no"></span></h1>
+<p class="lead">자음·모음 조각을 모두 한 번씩 써서 만든 단어를 맞혀 보세요. 매일 자정(한국 시간)에 새 문제가 나옵니다.</p>
+<div class="stats">
+  <div class="stat"><div class="k">주제</div><div class="v" id="topic"></div></div>
+  <div class="stat"><div class="k">글자 수</div><div class="v" id="len"></div></div>
+  <div class="stat"><div class="k">시도</div><div class="v" id="tries">0</div></div>
+</div>
+<div class="tiles" id="tiles" aria-label="자모 조각"></div>
+<form class="row" id="f" autocomplete="off">
+  <input type="text" id="g" placeholder="정답 입력" aria-label="정답" style="flex:1;min-width:160px;padding:8px 10px;font:inherit;font-size:20px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)">
+  <button class="primary" type="submit">확인</button>
+</form>
+<div class="row"><button id="h1">힌트: 초성 보기</button><button id="h2">힌트: 첫 글자 보기</button></div>
+<p class="msg" id="msg" aria-live="polite">입력한 글자에 쓰인 조각은 흐리게 표시됩니다.</p>
+<div class="row" id="done" hidden><button class="primary" id="share">결과 복사하기</button><span class="note">정답은 들어가지 않아요.</span></div>
+<h2>규칙</h2>
+<ul>
+  <li>조각은 단어를 이루는 자음·모음을 섞어 놓은 것입니다. 겹받침(ㄺ 등)과 겹모음(ㅘ 등)은 한 조각입니다.</li>
+  <li>틀려도 계속 도전할 수 있습니다. 힌트를 적게 쓰고 적은 시도로 맞힐수록 좋습니다.</li>
+  <li>기록은 이 브라우저에만 저장됩니다.</li>
+</ul>
+<p class="note" id="yday"></p>
+<style>
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.tiles span { width: 48px; height: 48px; display: grid; place-items: center; font-size: 26px; font-weight: 700;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--card); transition: opacity .15s; }
+.tiles span.used { opacity: .25; }
+.tiles.solved span { background: var(--accent-soft); border-color: var(--accent); opacity: 1; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var n = Puzzle.dayNumber(), p = Puzzle.puzzle(n), key = 'puzzle-' + n;
+  var st = JSON.parse(localStorage.getItem(key) || '{"tries":0,"hints":0,"solved":false}');
+  var save = function () { localStorage.setItem(key, JSON.stringify(st)); };
+  $('no').textContent = '#' + n; $('topic').textContent = p.topic; $('len').textContent = p.length + '글자';
+  p.tiles.forEach(function (t) { var s = document.createElement('span'); s.textContent = t; $('tiles').appendChild(s); });
+  function mark() {
+    var used = Puzzle.decompose($('g').value.replace(/\s/g, '')), spans = $('tiles').children;
+    for (var i = 0; i < spans.length; i++) {
+      var j = used.indexOf(spans[i].textContent);
+      spans[i].classList.toggle('used', j >= 0); if (j >= 0) used.splice(j, 1);
+    }
+  }
+  function render() {
+    $('tries').textContent = st.tries;
+    if (st.hints >= 1) $('h1').textContent = '초성: ' + p.chosung;
+    if (st.hints >= 2) $('h2').textContent = '첫 글자: ' + Array.from(p.word)[0];
+    if (st.solved) {
+      $('g').value = p.word; $('g').disabled = true; $('tiles').classList.add('solved');
+      $('msg').textContent = '정답! ' + st.tries + '번 만에 맞혔어요. 내일 새 문제가 나옵니다.'; $('done').hidden = false;
+    }
+  }
+  $('g').addEventListener('input', mark);
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault(); if (st.solved || !$('g').value.trim()) return;
+    st.tries++;
+    if (Puzzle.check(p, $('g').value)) st.solved = true;
+    else $('msg').textContent = '아니에요. 조각을 모두 한 번씩 썼는지 확인해 보세요.';
+    save(); render();
+  });
+  $('h1').onclick = function () { if (st.hints < 1 && !st.solved) { st.hints = 1; save(); render(); } };
+  $('h2').onclick = function () { if (st.hints < 2 && !st.solved) { st.hints = 2; save(); render(); } };
+  $('share').onclick = function () {
+    var t = Puzzle.shareText(p, st.tries, st.hints, location.href.split('#')[0]);
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('share').textContent = '복사했어요'; }, function () { prompt('복사해서 붙여 넣으세요', t); });
+  };
+  if (n > 1) $('yday').textContent = '어제(#' + (n - 1) + ') 정답: ' + Puzzle.puzzle(n - 1).word;
+  render(); mark();
+});
+</script>

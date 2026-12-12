@@ -1,0 +1,23 @@
+<!--
+title: 퍼센트 계산기 — 몇 %는 얼마, 증감률, 할인가 계산
+description: 어떤 값의 몇 퍼센트, 처음 값에서 나중 값으로의 증감률(%), 정가와 할인율로 할인가와 아낀 금액을 계산합니다.
+scripts: calc.js calc-ui.js
+-->
+<h1>퍼센트·할인 계산기</h1>
+<h2>A의 B%는?</h2>
+<div class="row"><label class="opt">A <input type="number" id="a" value="250000"></label><label class="opt">B(%) <input type="number" id="b" step="0.1" value="15"></label></div>
+<div class="stats" id="o1"></div>
+<h2>증감률</h2>
+<div class="row"><label class="opt">처음 값 <input type="number" id="f" value="80"></label><label class="opt">나중 값 <input type="number" id="t" value="100"></label></div>
+<div class="stats" id="o2"></div>
+<h2>할인가</h2>
+<div class="row"><label class="opt">정가(원) <input type="number" id="pr" value="59000"></label><label class="opt">할인율(%) <input type="number" id="dc" step="0.1" value="30"></label></div>
+<div class="stats" id="o3"></div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var f = function (n) { return isFinite(n) ? (Math.round(n * 100) / 100).toLocaleString('ko-KR') : '-'; };
+  UI.on(['a', 'b'], function () { UI.stats('o1', [['결과', f(Calc.percentOf(UI.val('a'), UI.val('b'))), 1]]); });
+  UI.on(['f', 't'], function () { var r = Calc.changeRate(UI.val('f'), UI.val('t')); UI.stats('o2', [[r >= 0 ? '증가율' : '감소율', f(Math.abs(r)) + '%', 1], ['차이', f(Calc.num(UI.val('t')) - Calc.num(UI.val('f')))]]); });
+  UI.on(['pr', 'dc'], function () { var d = Calc.discount(UI.val('pr'), UI.val('dc')); UI.stats('o3', [['할인가', UI.w(d.sale), 1], ['아낀 금액', UI.w(d.saved)]]); });
+});
+</script>
