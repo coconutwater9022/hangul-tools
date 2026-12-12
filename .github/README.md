@@ -29,3 +29,7 @@ node build.js          # dist/ 생성
 관련: [hangul-nfc](https://github.com/coconutwater9022/hangul-nfc) (Python, 폴더 전체 이름 복원) · [hangul-count](https://github.com/coconutwater9022/hangul-count) (JS 라이브러리)
 
 MIT License
+
+## 응원하기
+
+도움이 됐다면 [투네이션](https://toon.at/donate/watercoconut)으로 응원해 주세요. 후원은 선택이며 모든 기능은 계속 무료입니다.
