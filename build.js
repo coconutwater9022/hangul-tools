@@ -2,6 +2,7 @@
 // 정적 사이트 빌드: src/pages/*.html 을 src/layout.html 에 끼워 dist/ 로 만든다. 의존성 없음.
 //   SITE_URL=https://example.github.io/repo  (canonical, sitemap에 쓰임. 없으면 생략)
 //   ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX   (승인 후에만. 넣으면 광고 스크립트와 ads.txt 생성)
+//   GOATCOUNTER=code                          (GoatCounter 방문 통계. 쿠키 없음)
 //   CONTACT_EMAIL=...                        (소개·개인정보 페이지의 연락처. 없으면 GitHub 이슈 안내)
 //   EXPLICIT_INDEX=1                         (링크를 x/index.html 로. Hugging Face 정적 Space 등)
 'use strict';
@@ -13,6 +14,7 @@ const OUT = path.join(__dirname, 'dist');
 const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
 const ADSENSE = process.env.ADSENSE_CLIENT || '';
 const CONTACT = process.env.CONTACT_EMAIL || '';
+const GOATCOUNTER = (process.env.GOATCOUNTER || '').replace(/[^a-z0-9-]/g, '');
 const REPO_URL = (process.env.REPO_URL || '').replace(/\/$/, '');
 // EXPLICIT_INDEX=1: 상대 링크 'x/'를 'x/index.html'로 (폴더 주소를 index.html로 이어 주지 않는 호스팅용)
 const EXPLICIT_INDEX = !!process.env.EXPLICIT_INDEX;
@@ -44,7 +46,9 @@ function adBlocks(body) {
   const drop = ADSENSE ? 'noads' : 'ads', keep = ADSENSE ? 'ads' : 'noads';
   return body
     .replace(new RegExp(`<!--${drop}-->[\\s\\S]*?<!--/${drop}-->\\n?`, 'g'), '')
-    .replace(new RegExp(`<!--/?${keep}-->\\n?`, 'g'), '');
+    .replace(new RegExp(`<!--/?${keep}-->\\n?`, 'g'), '')
+    .replace(GOATCOUNTER ? /<!--nostats-->[\s\S]*?<!--\/nostats-->\n?/g : /<!--stats-->[\s\S]*?<!--\/stats-->\n?/g, '')
+    .replace(GOATCOUNTER ? /<!--\/?stats-->\n?/g : /<!--\/?nostats-->\n?/g, '');
 }
 
 function render(layout, slug, { meta, body }) {
@@ -55,6 +59,7 @@ function render(layout, slug, { meta, body }) {
     `<a href="${root}${href}"${slug.startsWith(href) ? ' aria-current="page"' : ''}>${label}</a>`).join('');
   const head = [
     SITE_URL ? `<link rel="canonical" href="${SITE_URL}/${slug}">` : '',
+    GOATCOUNTER ? `<script data-goatcounter="https://${GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>` : '',
     ADSENSE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>` : '',
   ].filter(Boolean).join('\n');
   const contact = CONTACT
