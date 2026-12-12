@@ -1,0 +1,33 @@
+<!--
+title: 초성 추출기 — 한글 초성만 뽑기 (초성 퀴즈, 줄임말)
+description: 한글 문장에서 초성(ㄱㄴㄷ)만 뽑아냅니다. 초성 퀴즈 문제 만들기, 검색 키워드, 줄임말 만들기에 쓰세요. 입력은 브라우저에서만 처리됩니다.
+-->
+<h1>초성 추출기</h1>
+<p class="lead">'대한민국 만세' → 'ㄷㅎㅁㄱ ㅁㅅ'. 한글 음절에서 첫소리(초성)만 뽑습니다.</p>
+
+<textarea id="src" placeholder="문장이나 단어 목록을 입력하세요. 한 줄에 하나씩 넣으면 줄마다 바꿉니다."></textarea>
+<div class="row">
+  <label class="opt"><input type="checkbox" id="keep" checked> 한글이 아닌 글자(영문·숫자·기호)도 남기기</label>
+  <button id="copy">결과 복사</button>
+</div>
+<textarea id="dst" readonly placeholder="결과가 여기에 나옵니다."></textarea>
+
+<h2>이렇게 써 보세요</h2>
+<ul>
+  <li><b>초성 퀴즈</b>: 영화·노래 제목 목록을 한 줄에 하나씩 넣으면 문제지가 바로 만들어집니다.</li>
+  <li><b>검색용 키워드</b>: 초성 검색을 지원하는 앱이나 데이터에 넣을 초성 열을 만들 때.</li>
+  <li><b>줄임말·닉네임</b>: 긴 이름에서 초성 약어를 만들 때.</li>
+</ul>
+<details><summary>쌍자음(ㄲ, ㄸ, ㅃ, ㅆ, ㅉ)은 어떻게 되나요?</summary>
+<p>그대로 쌍자음으로 나옵니다. '빨강' → 'ㅃㄱ'.</p></details>
+<details><summary>맥에서 복사한 글도 되나요?</summary>
+<p>네. 자음·모음이 풀어진 조합형(NFD) 글자도 먼저 합친 뒤 초성을 뽑습니다.</p></details>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.getElementById('src'), dst = document.getElementById('dst'), keep = document.getElementById('keep');
+  function update() { dst.value = Hangul.chosung(src.value, keep.checked); }
+  src.addEventListener('input', update); keep.addEventListener('change', update);
+  document.getElementById('copy').addEventListener('click', function () { navigator.clipboard.writeText(dst.value); });
+});
+</script>

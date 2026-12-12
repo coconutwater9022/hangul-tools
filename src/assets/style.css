@@ -1,0 +1,56 @@
+:root {
+  --bg: #fafaf8; --fg: #1d1d1b; --muted: #66665f; --line: #deded8;
+  --card: #fff; --accent: #2457c5; --accent-soft: #e8eefb; --ok: #1e7a46; --warn: #a15c00;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161615; --fg: #ecece6; --muted: #a3a39b; --line: #34342f;
+    --card: #1f1f1d; --accent: #7aa2ff; --accent-soft: #232c40; --ok: #5bc48a; --warn: #f0a54a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+a { color: var(--accent); }
+header.site { border-bottom: 1px solid var(--line); background: var(--card); }
+header.site .in, main, footer.site .in { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+header.site .in { display: flex; gap: 6px 20px; align-items: center; min-height: 56px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+header.site .logo { font-weight: 700; color: var(--fg); text-decoration: none; }
+header.site nav { display: flex; gap: 16px; font-size: 15px; }
+header.site nav a { color: var(--muted); text-decoration: none; }
+header.site nav a[aria-current] { color: var(--fg); font-weight: 600; }
+main { padding-top: 28px; padding-bottom: 48px; }
+h1 { font-size: 28px; line-height: 1.3; margin: 0 0 8px; }
+h2 { font-size: 20px; margin: 40px 0 10px; }
+.lead { color: var(--muted); margin: 0 0 20px; }
+textarea { width: 100%; min-height: 220px; padding: 14px; font: inherit; color: var(--fg);
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
+textarea:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.stat .k { font-size: 13px; color: var(--muted); }
+.stat .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat.main { border-color: var(--accent); background: var(--accent-soft); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--card); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+label.opt { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 15px; }
+input[type=number] { width: 110px; padding: 6px 8px; font: inherit; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--card); color: var(--fg); }
+.bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .15s; }
+.bar.over > i { background: var(--warn); }
+.note { font-size: 14px; color: var(--muted); }
+.msg { padding: 10px 14px; border-radius: 8px; background: var(--accent-soft); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.cards a { display: block; padding: 18px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--card); text-decoration: none; color: var(--fg); }
+.cards a b { display: block; font-size: 18px; margin-bottom: 4px; }
+.cards a span { color: var(--muted); font-size: 15px; }
+ul.files { padding-left: 18px; }
+ul.files li { margin: 4px 0; word-break: break-all; }
+details { border-top: 1px solid var(--line); padding: 10px 0; }
+details summary { cursor: pointer; font-weight: 600; }
+/* 수동 광고 단위를 넣을 때 쓰는 자리 (기본은 AdSense 자동 광고) */
+.ad-slot { margin: 24px 0; min-height: 0; }
+footer.site { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; padding: 20px 0 40px; }
+footer.site a { color: var(--muted); }

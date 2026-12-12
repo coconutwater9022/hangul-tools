@@ -1,0 +1,87 @@
+<!--
+title: 내신 5등급제 등급 계산기 — 석차·동석차로 등급, 등급컷 인원, 평균 등급
+description: 2025년 고1부터 적용되는 고교 내신 5등급제(누적 10·34·66·90%) 기준으로 석차와 동석차 수를 넣으면 등급을 계산합니다. 수강자 수별 등급컷 인원표, 학점 가중 평균 등급, 성취도(A~E)까지.
+scripts: naesin.js
+-->
+<h1>내신 5등급제 등급 계산기</h1>
+<p class="lead">2025년 고등학교 1학년부터 적용되는 5등급 상대평가 기준(1등급 상위 10%, 2등급 34%, 3등급 66%, 4등급 90%까지 누적)으로 계산합니다.</p>
+
+<h2>내 등급 계산</h2>
+<div class="row">
+  <label class="opt">수강자 수 <input type="number" id="total" min="1" placeholder="예: 180"></label>
+  <label class="opt">석차 <input type="number" id="rank" min="1" placeholder="예: 17"></label>
+  <label class="opt">동석차 수 <input type="number" id="ties" min="1" value="1"></label>
+</div>
+<p class="msg" id="result" aria-live="polite">수강자 수와 석차를 입력하세요.</p>
+
+<h2>등급컷 인원표</h2>
+<p>수강자 수만 넣으면, 동점자가 없을 때 각 등급의 마지막 석차를 보여 줍니다.</p>
+<div class="row"><label class="opt">수강자 수 <input type="number" id="total2" min="1" placeholder="예: 180"></label></div>
+<div class="stats" id="cuts"></div>
+
+<h2>평균 등급 (학점 가중)</h2>
+<p>과목별 등급과 학점(단위)을 넣으면 학점으로 가중한 평균 등급을 계산합니다. 대학마다 반영 과목과 방식이 다르니 참고용으로 쓰세요.</p>
+<div id="rows"></div>
+<div class="row"><button id="add">과목 추가</button></div>
+<p class="msg" id="avg">과목을 입력하세요.</p>
+
+<h2>성취도 (A~E)</h2>
+<div class="row"><label class="opt">성취율(%) <input type="number" id="score" min="0" max="100" step="0.1" placeholder="예: 87.5"></label> <b id="ach"></b></div>
+<p class="note">일반적인 기준: A 90% 이상, B 80% 이상, C 70% 이상, D 60% 이상, E 60% 미만. 과목에 따라 다른 기준을 쓰는 경우가 있습니다.</p>
+
+<h2>계산 방법</h2>
+<p>동점자(동석차)가 있으면 <b>중간석차 = 석차 + (동석차 수 − 1) ÷ 2</b>를 구하고, <b>중간석차 ÷ 수강자 수 × 100</b>이 누적 비율(10, 34, 66, 90, 100%) 이하인 첫 등급을 줍니다. 예를 들어 100명 중 9등이 3명이면 중간석차는 10, 백분율 10%라서 1등급이고, 9등이 4명이면 중간석차 10.5로 2등급이 됩니다.</p>
+<details><summary>수강자가 적으면 1등급이 없을 수 있나요?</summary>
+<p>네. 9명이 듣는 과목은 1등도 백분율이 11.1%라서 10%를 넘으므로 1등급이 나오지 않습니다. 소규모 학교나 선택 과목에서 실제로 생기는 일입니다.</p></details>
+<details><summary>이 계산 결과가 학교 성적표와 다를 수 있나요?</summary>
+<p>학교 성적은 학교의 학업성적관리규정에 따라 산출되며, 이 페이지는 공개된 비율과 중간석차 방식으로 계산한 참고값입니다. 최종 기준은 학교 성적표입니다.</p></details>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function one() {
+    var r = Naesin.grade($('rank').value, $('ties').value, $('total').value);
+    $('result').textContent = !$('total').value || !$('rank').value ? '수강자 수와 석차를 입력하세요.'
+      : !r ? '입력값을 확인하세요. (석차 + 동석차 수 − 1이 수강자 수보다 클 수 없습니다)'
+      : r.grade + '등급 — 중간석차 ' + r.midRank + ', 상위 ' + r.percent.toFixed(2) + '%';
+  }
+  ['rank', 'ties', 'total'].forEach(function (id) { $(id).addEventListener('input', one); });
+
+  function cuts() {
+    var c = Naesin.cutoffs($('total2').value), box = $('cuts');
+    box.innerHTML = '';
+    if (!c) return;
+    c.forEach(function (last, i) {
+      var first = i ? c[i - 1] + 1 : 1, d = document.createElement('div');
+      d.className = 'stat';
+      d.innerHTML = '<div class="k">' + (i + 1) + '등급 (누적 ' + Naesin.CUM[i] + '%)</div><div class="v"></div>';
+      d.lastChild.textContent = last < first ? '없음' : first === last ? first + '등' : first + '~' + last + '등';
+      box.appendChild(d);
+    });
+  }
+  $('total2').addEventListener('input', cuts);
+
+  function addRow() {
+    var row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = '<input type="text" placeholder="과목" aria-label="과목" style="width:140px;padding:6px 8px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)">'
+      + '<label class="opt">등급 <input type="number" class="g" min="1" max="5"></label>'
+      + '<label class="opt">학점 <input type="number" class="c" min="1" value="4"></label>';
+    row.addEventListener('input', avg);
+    $('rows').appendChild(row);
+  }
+  function avg() {
+    var rows = Array.from($('rows').children).map(function (r) {
+      return { grade: r.querySelector('.g').value, credits: r.querySelector('.c').value };
+    });
+    var a = Naesin.average(rows);
+    $('avg').textContent = a ? '평균 ' + a.average.toFixed(2) + '등급 (총 ' + a.credits + '학점)' : '과목을 입력하세요.';
+  }
+  $('add').addEventListener('click', addRow);
+  for (var i = 0; i < 4; i++) addRow();
+
+  $('score').addEventListener('input', function () {
+    var a = Naesin.achievement(this.value);
+    $('ach').textContent = this.value === '' ? '' : a ? '성취도 ' + a : '0~100 사이로 입력하세요';
+  });
+});
+</script>

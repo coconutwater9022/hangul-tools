@@ -1,0 +1,73 @@
+<!--
+title: 글자수 세기 — 공백 포함·제외, 바이트, 자기소개서 글자수 계산기
+description: 자기소개서·리포트 글자수를 공백 포함/제외, 한글 2바이트·3바이트, 줄바꿈 2글자 기준으로 동시에 계산합니다. 제한 글자수 대비 남은 글자도 바로 표시.
+-->
+<h1>글자수 세기</h1>
+<p class="lead">자기소개서, 리포트, SNS 글의 글자 수를 여러 기준으로 동시에 셉니다.</p>
+
+<textarea id="t" placeholder="여기에 글을 붙여 넣거나 입력하세요." autofocus></textarea>
+
+<div class="row">
+  <label class="opt"><input type="checkbox" id="crlf"> 줄바꿈을 2글자로 세기</label>
+  <label class="opt">제한 <input type="number" id="limit" min="0" placeholder="예: 1000"></label>
+  <label class="opt">기준
+    <select id="basis">
+      <option value="withSpaces">공백 포함</option>
+      <option value="withoutSpaces">공백 제외</option>
+      <option value="bytesLegacy">바이트(한글 2)</option>
+      <option value="bytesUtf8">바이트(한글 3)</option>
+    </select>
+  </label>
+  <button id="copy">복사</button>
+  <button id="clear">지우기</button>
+</div>
+<div class="bar" id="bar" hidden><i></i></div>
+<p class="note" id="remain" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat main"><div class="k">공백 포함</div><div class="v" id="withSpaces">0</div></div>
+  <div class="stat"><div class="k">공백 제외</div><div class="v" id="withoutSpaces">0</div></div>
+  <div class="stat"><div class="k">바이트 (한글 2)</div><div class="v" id="bytesLegacy">0</div></div>
+  <div class="stat"><div class="k">바이트 (한글 3, UTF-8)</div><div class="v" id="bytesUtf8">0</div></div>
+  <div class="stat"><div class="k">단어</div><div class="v" id="words">0</div></div>
+  <div class="stat"><div class="k">줄</div><div class="v" id="lines">0</div></div>
+</div>
+
+<h2>어떤 기준을 봐야 하나요?</h2>
+<p>글자 수를 세는 통일된 기준은 없습니다. <b>제출할 사이트나 공고에 적힌 기준</b>을 따르는 것이 가장 확실하고, 안내가 없다면 공백 포함으로 맞추는 경우가 많습니다. 마지막에는 실제 입력창에 붙여 넣어 표시되는 숫자를 꼭 확인하세요.</p>
+<details><summary>공백 포함과 공백 제외는 어떻게 다른가요?</summary>
+<p>공백 포함은 띄어쓰기와 줄바꿈까지 모두 1글자로 셉니다. 공백 제외는 띄어쓰기, 탭, 줄바꿈을 빼고 셉니다. 같은 글이라도 보통 15~20% 정도 차이가 납니다.</p></details>
+<details><summary>바이트 제한은 무엇인가요? 한글은 몇 바이트인가요?</summary>
+<p>오래된 시스템은 한글 1글자를 2바이트, 영문·숫자·공백을 1바이트로 셉니다(EUC-KR 방식). 1,000바이트 제한이면 한글로만 약 500자입니다. 최근 웹 시스템 중에는 UTF-8 기준으로 한글을 3바이트로 세는 곳도 있습니다. 이 페이지는 두 방식을 모두 보여 줍니다.</p></details>
+<details><summary>'줄바꿈을 2글자로 세기'는 언제 켜나요?</summary>
+<p>윈도에서 줄바꿈은 내부적으로 두 문자(CR, LF)입니다. 일부 채용 사이트와 입력창은 줄바꿈 하나를 2글자로 셉니다. 사이트에서 글자 수가 이 페이지보다 줄 수만큼 더 많이 나온다면 이 옵션을 켜세요.</p></details>
+<details><summary>이모지나 특수문자는 어떻게 세나요?</summary>
+<p>눈에 보이는 한 글자(👍🏽 같은 이모지 포함)를 1글자로 셉니다. 일부 사이트는 이모지를 2~4글자로 세므로, 자기소개서에서는 이모지를 피하는 편이 안전합니다.</p></details>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var t = $('t'), crlf = $('crlf'), limit = $('limit'), basis = $('basis');
+  var keys = ['withSpaces', 'withoutSpaces', 'bytesLegacy', 'bytesUtf8', 'words', 'lines'];
+  function update() {
+    var r = Hangul.count(t.value, { crlf: crlf.checked });
+    keys.forEach(function (k) { $(k).textContent = r[k].toLocaleString('ko-KR'); });
+    var lim = parseInt(limit.value, 10);
+    if (lim > 0) {
+      var used = r[basis.value], pct = Math.min(100, used / lim * 100);
+      $('bar').hidden = false;
+      $('bar').classList.toggle('over', used > lim);
+      $('bar').firstElementChild.style.width = pct + '%';
+      $('remain').textContent = used > lim
+        ? (used - lim).toLocaleString('ko-KR') + ' 초과 (' + basis.selectedOptions[0].text + ' 기준)'
+        : (lim - used).toLocaleString('ko-KR') + ' 남음 (' + basis.selectedOptions[0].text + ' 기준)';
+    } else { $('bar').hidden = true; $('remain').textContent = ''; }
+  }
+  [t, crlf, limit, basis].forEach(function (el) { el.addEventListener('input', update); el.addEventListener('change', update); });
+  $('clear').addEventListener('click', function () { t.value = ''; update(); t.focus(); });
+  $('copy').addEventListener('click', function () {
+    navigator.clipboard.writeText(t.value).then(function () { $('copy').textContent = '복사됨'; setTimeout(function () { $('copy').textContent = '복사'; }, 1200); });
+  });
+  update();
+});
+</script>

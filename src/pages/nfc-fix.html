@@ -1,0 +1,49 @@
+<!--
+title: 자소 분리 복원 — 맥 한글 파일 이름 깨짐(ㅎㅏㄴㄱㅡㄹ) 해결
+description: 맥에서 보낸 파일 이름이나 글이 'ㅎㅏㄴㄱㅡㄹ'처럼 자음·모음으로 풀어져 보일 때 정상 한글(NFC)로 합칩니다. 파일은 업로드되지 않고 브라우저에서만 처리됩니다.
+-->
+<h1>자소 분리 복원</h1>
+<p class="lead">맥에서 받은 파일 이름이나 복사한 글이 자음·모음으로 풀어져 보일 때 정상 한글로 되돌립니다.</p>
+
+<h2>글 고치기</h2>
+<textarea id="src" placeholder="풀어진 글이나 파일 이름 목록을 붙여 넣으세요."></textarea>
+<div class="row">
+  <button class="primary" id="fix">한글 합치기</button>
+  <button id="copy">결과 복사</button>
+  <span class="note" id="found" aria-live="polite"></span>
+</div>
+
+<h2>파일 이름 고치기</h2>
+<p>파일을 고르면 이름만 정상 한글로 바꾼 사본을 내려받을 수 있습니다. 파일은 서버로 올라가지 않고 이 브라우저 안에서만 처리됩니다.</p>
+<div class="row"><input type="file" id="files" multiple></div>
+<ul class="files" id="out"></ul>
+
+<h2>왜 이런 일이 생기나요?</h2>
+<p>유니코드에는 한글을 저장하는 방법이 두 가지 있습니다. '한'을 글자 하나(U+D55C)로 저장하는 <b>완성형(NFC)</b>과, 'ㅎ+ㅏ+ㄴ' 세 조각으로 저장하는 <b>조합형(NFD)</b>입니다. 맥의 파일 시스템은 파일 이름을 조합형으로 다루고, 윈도와 대부분의 리눅스 프로그램은 완성형을 기대합니다. 그래서 맥에서 압축하거나 업로드한 파일을 다른 운영체제에서 열면 조각이 그대로 보입니다.</p>
+<details><summary>폴더 안의 파일을 한꺼번에 고치고 싶어요.</summary>
+<p>브라우저는 보안상 내 컴퓨터의 파일 이름을 직접 바꿀 수 없어서, 이 페이지는 이름을 고친 사본을 내려받는 방식입니다. 파일이 많다면 명령줄 도구(예: 리눅스·맥의 <code>convmv -f utf8 -t utf8 --nfc -r --notest 폴더</code>)를 쓰는 편이 빠릅니다.</p></details>
+<details><summary>겉보기엔 멀쩡한데 검색이 안 돼요.</summary>
+<p>조합형 한글은 프로그램에 따라 정상처럼 보이지만, 같은 글자로 인식되지 않아 검색·정렬·비교에서 빠집니다. 위의 '글 고치기'에 붙여 넣으면 조합형 글자가 몇 개인지 알려 줍니다.</p></details>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  $('fix').addEventListener('click', function () {
+    var n = Hangul.countDecomposed($('src').value);
+    $('src').value = Hangul.toNFC($('src').value);
+    $('found').textContent = n ? '풀어진 글자 ' + n.toLocaleString('ko-KR') + '개를 합쳤습니다.' : '풀어진 한글이 없습니다.';
+  });
+  $('copy').addEventListener('click', function () { navigator.clipboard.writeText($('src').value); });
+  $('files').addEventListener('change', function (e) {
+    var out = $('out'); out.innerHTML = '';
+    Array.from(e.target.files).forEach(function (f) {
+      var fixed = Hangul.toNFC(f.name), li = document.createElement('li');
+      if (fixed === f.name) { li.textContent = f.name + ' — 고칠 필요 없음'; out.appendChild(li); return; }
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(f); a.download = fixed; a.textContent = fixed;
+      li.appendChild(a); li.appendChild(document.createTextNode(' (내려받기)'));
+      out.appendChild(li);
+    });
+  });
+});
+</script>

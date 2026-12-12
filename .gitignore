@@ -1,0 +1,4 @@
+dist/
+node_modules/
+# 내부 계획 메모(공개 안 함). 공개용 설명은 .github/README.md
+/README.md

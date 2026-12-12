@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:type" content="website">
+<link rel="icon" href="{{root}}assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{root}}assets/style.css">
+{{head}}
+</head>
+<body>
+<header class="site"><div class="in">
+  <a class="logo" href="{{root}}">한글 도구함</a>
+  <nav>{{nav}}</nav>
+</div></header>
+<main>
+{{body}}
+</main>
+<footer class="site"><div class="in">
+  <p>입력한 글은 이 브라우저 안에서만 처리되고 서버로 보내지지 않습니다.</p>
+  <p><a href="{{root}}about/">소개</a> · <a href="{{root}}privacy/">개인정보처리방침</a> · © {{year}} 한글 도구함</p>
+</div></footer>
+<script src="{{root}}assets/hangul.js"></script>
+{{scripts}}
+</body>
+</html>
