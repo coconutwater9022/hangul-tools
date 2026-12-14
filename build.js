@@ -103,6 +103,9 @@ for (const [file, slug] of listPages(path.join(SRC, 'pages'))) {
   slugs.push(slug);
 }
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
+// 검색엔진 소유 확인 파일 등: src/root/* 를 dist/ 맨 위에 그대로 복사
+const ROOT = path.join(SRC, 'root');
+if (fs.existsSync(ROOT)) for (const f of fs.readdirSync(ROOT)) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
 fs.writeFileSync(path.join(OUT, 'robots.txt'),
   'User-agent: *\nAllow: /\n' + (SITE_URL ? `Sitemap: ${SITE_URL}/sitemap.xml\n` : ''));
 if (SITE_URL) {
